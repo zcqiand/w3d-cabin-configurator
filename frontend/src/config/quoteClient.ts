@@ -25,9 +25,18 @@ export class QuoteError extends Error {
   }
 }
 
+// fetch reject = 网络层断链（DNS/离线/拒连），非 HTTP 错误——两个入口同款归 NETWORK
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new QuoteError('NETWORK', '网络请求失败，请检查连接后重试');
+  }
+}
+
 /** GET /api/catalog——相对路径同源请求，dev 由 vite proxy 转发到本地 Fastify。 */
 export async function fetchCatalog(): Promise<CatalogDocument> {
-  const response = await fetch('/api/catalog');
+  const response = await request('/api/catalog');
   if (!response.ok) {
     throw await quoteErrorFrom(response);
   }
@@ -35,17 +44,11 @@ export async function fetchCatalog(): Promise<CatalogDocument> {
 }
 
 export async function postQuote(selection: Selection): Promise<Quote> {
-  let response: Response;
-  try {
-    response = await fetch('/api/quote', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ selection }),
-    });
-  } catch {
-    // fetch reject = 网络层断链（DNS/离线/拒连），非 HTTP 错误
-    throw new QuoteError('NETWORK', '网络请求失败，请检查连接后重试');
-  }
+  const response = await request('/api/quote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ selection }),
+  });
   if (!response.ok) {
     throw await quoteErrorFrom(response);
   }

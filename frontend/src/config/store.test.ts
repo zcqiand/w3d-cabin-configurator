@@ -47,17 +47,23 @@ describe('createConfigStore', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('未知 id → unknown 且状态不变、onChange 不触发', () => {
+  it('未知 id（真实组错位：氛围灯组选内饰 id）→ unknown 且状态不变、onChange 不触发', () => {
     const store = createConfigStore(catalog);
     const onChange = vi.fn();
     store.onChange(onChange);
 
-    expect(store.select('ambientLights', 'light-rgb')).toBe('unknown');
+    expect(store.select('ambientLights', 'trim-leather')).toBe('unknown');
     expect(store.getSelection()).toEqual({
       seatId: 'seat-standard',
       trimId: 'trim-fabric',
       ambientLightId: 'ambient-single',
     });
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("select('ambientLights','ambient-rgb') 合法 → ok 且更新", () => {
+    const store = createConfigStore(catalog);
+    expect(store.select('ambientLights', 'ambient-rgb')).toBe('ok');
+    expect(store.getSelection().ambientLightId).toBe('ambient-rgb');
   });
 });

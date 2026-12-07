@@ -29,7 +29,27 @@ describe('fetchCatalog', () => {
     const doc: CatalogDocument = await fetchCatalog();
     expect(doc).toEqual(DEFAULT_CATALOG_DOCUMENT);
     const mock = vi.mocked(globalThis.fetch);
-    expect(mock).toHaveBeenCalledWith('/api/catalog');
+    expect(mock).toHaveBeenCalledOnce();
+    expect(mock.mock.calls[0]![0]).toBe('/api/catalog');
+  });
+
+  it('fetchCatalog fetch reject（断链）→ QuoteError.code = NETWORK', async () => {
+    vi.unstubAllGlobals();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    );
+
+    const err = await fetchCatalog().then(
+      () => {
+        throw new Error('应抛 QuoteError 而非 resolve');
+      },
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(QuoteError);
+    expect((err as QuoteError).code).toBe('NETWORK');
   });
 });
 
