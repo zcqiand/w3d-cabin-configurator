@@ -6,6 +6,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background-color: #14141f; /* 与 main.ts scene.background 同值，resize 边缘不闪白 */
 }
 
 #app {
