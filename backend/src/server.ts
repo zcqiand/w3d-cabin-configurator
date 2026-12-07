@@ -1,14 +1,23 @@
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import process from 'node:process';
 import fastify, { type FastifyInstance } from 'fastify';
 import { registerHealth } from './routes/health.js';
+import { registerCatalog } from './routes/catalog.js';
+import { registerQuote } from './routes/quote.js';
+import { loadCatalog } from './pricing/catalog.js';
 
 // 最小 Fastify 启动壳：buildServer 是路由注册工厂（不监听、测试可注入），
 // main 才负责读端口起服。路由一律以 register 函数挂载（测试可直接拿 buildServer 产物 inject）。
 export async function buildServer(): Promise<FastifyInstance> {
   const app = fastify({ logger: true });
 
+  // catalog 启动时加载一次（模块相对路径，cwd 无关），路由层零每请求 I/O
+  const catalogPath = fileURLToPath(new URL('../data/catalog.json', import.meta.url));
+  const catalog = loadCatalog(catalogPath);
+
   registerHealth(app);
+  registerCatalog(app, catalog);
+  registerQuote(app, catalog);
 
   return app;
 }
