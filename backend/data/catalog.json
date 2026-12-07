@@ -1,0 +1,26 @@
+{
+  "basePrice": 258000,
+  "currency": "CNY",
+  "groups": {
+    "seats": [
+      { "id": "seat-standard", "label": "标准座椅", "price": 0 },
+      { "id": "seat-sport", "label": "运动座椅", "price": 12000 }
+    ],
+    "trims": [
+      { "id": "trim-fabric", "label": "织物内饰", "price": 0 },
+      { "id": "trim-leather", "label": "真皮内饰", "price": 8000 }
+    ],
+    "ambientLights": [
+      { "id": "ambient-single", "label": "单色氛围灯", "price": 0, "colors": ["#ffb457"] },
+      {
+        "id": "ambient-rgb",
+        "label": "RGB 流彩氛围灯",
+        "price": 6000,
+        "colors": ["#ff4757", "#2ed573", "#1e90ff"]
+      }
+    ]
+  },
+  "incompatibilities": [
+    { "a": "seat-sport", "b": "trim-fabric", "reason": "运动座椅仅适配真皮或 Alcantara 内饰" }
+  ]
+}
