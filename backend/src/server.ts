@@ -4,11 +4,11 @@ import fastify, { type FastifyInstance } from 'fastify';
 
 // 最小 Fastify 启动壳：buildServer 是路由注册工厂（不监听、测试可注入），
 // main 才负责读端口起服。Task 2 起的路由（/api/health、/api/catalog、/api/quote）
-// 一律在 buildServer 内以 registerXxx(app, ...) 形态挂载。
+// 一律在 buildServer 内以 register 函数挂载（测试可直接拿 buildServer 产物 inject）。
 export async function buildServer(): Promise<FastifyInstance> {
   const app = fastify({ logger: true });
 
-  // Task 2 起在此挂路由
+  // Task 2 起在此依次挂路由
 
   return app;
 }
