@@ -1,8 +1,11 @@
 # =============================================================================
 # w3d-cabin-configurator — API 生产镜像（Fastify + tsx 直跑 TS）
 #
-#   单段 node:22-alpine（lab-management-system-rules 同款运行形态）：
-#   tsx 在 devDependencies，生产跑 TS 必需——npm ci 装全量依赖，不 prune。
+#   harness-textrpg 同款接线：CI build context=仓根（ci.yml context: . +
+#   file: backend/Dockerfile），故 COPY 路径一律 backend/ 前缀（相对仓根），
+#   容器布局镜像仓库布局（/app/backend）。单段 node:22-alpine（lab-rules
+#   同款运行形态）：tsx 在 devDependencies，生产跑 TS 必需——npm ci 装
+#   全量依赖，不 prune。
 #
 # 端口：容器内监听 APP_PORT=5414（host=container 单层映射，agent 家族 api 段）。
 #       APP_PORT 不在镜像内 ENV 兜底——server 启动 fail-fast 读 env，键由
@@ -19,15 +22,18 @@
 # =============================================================================
 
 FROM node:22-alpine
-WORKDIR /app
 
-# 缓存友好分层：先拷 lock 面（依赖下载层），npmmirror 走仓内 .npmrc
-COPY .npmrc package.json package-lock.json ./
+# build context=仓根：COPY 源路径一律 backend/ 前缀（评审修复 2026-12-08：
+# 原版无前缀=按仓根解析落空，首次 tag push 必红）。落点在 /app/backend。
+WORKDIR /app/backend
+
+# 缓存友好分层：先拷 lock 面（依赖下载层），npmmirror 走 backend/.npmrc
+COPY backend/.npmrc backend/package.json backend/package-lock.json ./
 RUN npm ci
 
 # 业务件：src（服务代码）+ data（目录/报价数据，启动时加载）
-COPY src ./src
-COPY data ./data
+COPY backend/src ./src
+COPY backend/data ./data
 
 # node:22-alpine 自带 uid 1000 的 node 用户
 USER node
