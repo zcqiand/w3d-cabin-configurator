@@ -5,6 +5,10 @@ import { createAmbientBarMaterial, createTrimMaterial } from './materials.js';
 /**
  * 舱室装配把手：换配只动 rig 三方法，几何全参数化（BoxGeometry 组合体），
  * 不加载任何外部模型文件。
+ *
+ * 几何体只按 catalog 已知变体 id 构建（6 个真变体 id），三方法对未知 id
+ * 一律 warn + no-op；rig 自身不负责释放——调用方 owns disposal
+ * （切场景整场重建时由调用方 dispose renderer 并丢弃引用）。
  */
 export interface CabinRig {
   /** 按座椅变体 id 切换（seat-standard / seat-sport…）；未知 id 只告警不抛。 */

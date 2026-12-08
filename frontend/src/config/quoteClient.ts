@@ -43,8 +43,10 @@ export async function fetchCatalog(): Promise<CatalogDocument> {
   return (await response.json()) as CatalogDocument;
 }
 
-export async function postQuote(selection: Selection): Promise<Quote> {
+// init 可选项（Task 7 增补）：仅用于传入 AbortSignal 取消在途请求，契约形状不变
+export async function postQuote(selection: Selection, init?: RequestInit): Promise<Quote> {
   const response = await request('/api/quote', {
+    ...init,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ selection }),
