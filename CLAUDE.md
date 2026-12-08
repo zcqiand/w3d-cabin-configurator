@@ -18,6 +18,8 @@ xr-know-023 书配套案例仓（书三 agent 家族形状：不受 suite 门禁
   禁 `git add -A`；tag 规约 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`；禁 `git push --tags`
 - **过程件进 `_work/`**（整目录 .gitignore）；正式区同名正式件有且仅有一个
 - 端口：prod web 5314 / api 5414；dev vite 5807 / api 8807；域名 `wcabin.xiangru.uk`
+- **WebGPU 接缝债务注记**：渲染器创建已收进单一工厂接缝 `frontend/src/render/rendererFactory.ts`
+  （`createRenderer()`，全仓唯一 `new THREE.WebGLRenderer` 处）；ch22 WebGPU 双轨回填只动该文件
 
 ## 探活契约
 

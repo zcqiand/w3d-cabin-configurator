@@ -30,10 +30,40 @@ npm run typecheck  # tsc --noEmit
 npm test           # vitest run
 ```
 
+## 探活命令
+
+```bash
+# dev（api 8807 起后）
+curl http://127.0.0.1:8807/api/health
+# → {"ok":true,"mode":"configurator"}
+
+# prod
+curl https://wcabin.xiangru.uk/api/health
+# → {"ok":true,"mode":"configurator"}；web 探活 = https://wcabin.xiangru.uk/ 返回 200
+```
+
 ## 纪律
 
 版本锁定（`version-lock.json` 为仓内真源，精确三段无 `^`/`~`）、npm 一律 npmmirror、
-`APP_PORT` fail-fast 禁兜底、TDD、零伪代码——细则见 `CLAUDE.md`（Task 9 收口全量铁律与上线验收清单）。
+`APP_PORT` fail-fast 禁兜底、TDD、零伪代码——全量铁律见 `CLAUDE.md`。
+
+## 配置与报价（数据驱动）
+
+目录与报价规则全部出自 `backend/data/catalog.json`（TS 零硬编码）：
+
+- seats：`seat-standard` / `seat-sport`；trims：`trim-fabric` / `trim-leather`；ambientLights：`ambient-single` / `ambient-rgb`
+- 互斥规则：`seat-sport × trim-fabric`（运动座椅不可配织物内饰）
+- 正典报价：sport + leather + rgb = **284000 CNY**（基准 258000 + 选配）
+
+## 部署（prod：tag push → 双容器）
+
+- 部署五件套：`backend/Dockerfile` + `frontend/Dockerfile` + `.github/workflows/ci.yml` + `deploy/w3d-cabin-configurator.sh` + `deploy/nginx-vps.conf.example`
+- tag push（规约 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`，禁 `git push --tags`）→ CI build & push 双镜像
+  `w3d-cabin-configurator-api` / `w3d-cabin-configurator-web` → VPS 拉起容器 → 探活
+- prod 形态：web 静态容器（容器内 :80 → host 5314）+ api 容器（`APP_PORT`=5414，host 5414 单层），
+  nginx vhost `wcabin.xiangru.uk` 一域双 upstream（`/` → web，`/api/` → api）
+- GitHub Secrets 五件：`DOCKER_USERNAME` / `DOCKER_PASSWORD` / `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY`
+  （无 `LLM_API_KEY`——本仓不接 LLM）
 
 ## 上线验收清单（联调，dev api 8807 + vite 5807 同起）
 
