@@ -66,7 +66,7 @@ function showFatalError(message: string): void {
   retry.className = 'fatal-error-retry';
   retry.textContent = '重试';
   retry.addEventListener('click', () => {
-    void start();
+    void start().catch(logFatal);
   });
   overlay.append(text, retry);
   app.appendChild(overlay);
@@ -95,6 +95,16 @@ async function bootOnce(): Promise<void> {
     return;
   }
 
+  // ---- 挂场景：createRenderer（WebGL 被禁等）/catalog 派生链路任何异常都不许静默白屏，
+  //      全部收口到全页错误态（showFatalError 自带 teardown 回收半建好的场景）----
+  try {
+    mountScene(catalog);
+  } catch (err) {
+    showFatalError(fatalMessage(err));
+  }
+}
+
+function mountScene(catalog: CatalogDocument): void {
   // ---- 渲染器（唯一创建口：rendererFactory 接缝，WebGPU 双轨回填只动那一个文件）----
   const canvas = document.createElement('canvas');
   app.appendChild(canvas);
@@ -221,4 +231,9 @@ async function bootOnce(): Promise<void> {
   frameHandle = requestAnimationFrame(tick);
 }
 
-void start();
+/** start() 理论上不再 reject（bootOnce 已全程收口）；此处兜底防未处理 rejection。 */
+function logFatal(err: unknown): void {
+  console.error('start() 异常：', err);
+}
+
+void start().catch(logFatal);
