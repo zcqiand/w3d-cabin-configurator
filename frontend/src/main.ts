@@ -7,7 +7,7 @@ import { QuoteError, fetchCatalog } from './config/quoteClient.js';
 import { createConfigStore } from './config/store.js';
 import type { CatalogDocument } from './scene/assetSpec.js';
 import { createPanel } from './ui/panel.js';
-import { createPriceView } from './ui/priceView.js';
+import { createPriceView, type PriceView } from './ui/priceView.js';
 
 // ---- 挂载点（显式判空，不用非空断言；起别名钉死非空型供函数体使用）----
 const appOrNull = document.querySelector<HTMLDivElement>('#app');
@@ -18,10 +18,16 @@ const app: HTMLDivElement = appOrNull;
 
 // ---- 重入状态：失败重试会整场重建，先回收上一场的渲染资源与循环 ----
 let activeRenderer: THREE.WebGLRenderer | null = null;
+let activePriceView: PriceView | null = null;
 let frameHandle = 0;
 let onResize: (() => void) | null = null;
+let starting = false; // in-flight 守卫：双击「重试」不会并发跑第二个 start()
 
 function teardownPreviousScene(): void {
+  if (activePriceView !== null) {
+    activePriceView.dispose(); // 清旧报价防抖定时器 + abort 在途请求，防渲染到已分离节点
+    activePriceView = null;
+  }
   if (frameHandle !== 0) {
     cancelAnimationFrame(frameHandle);
     frameHandle = 0;
@@ -67,6 +73,16 @@ function showFatalError(message: string): void {
 }
 
 async function start(): Promise<void> {
+  if (starting) return; // 上一场启动流仍在挂起（如 fetchCatalog 在途）：本次点击忽略
+  starting = true;
+  try {
+    await bootOnce();
+  } finally {
+    starting = false;
+  }
+}
+
+async function bootOnce(): Promise<void> {
   teardownPreviousScene();
   app.innerHTML = '';
 
@@ -142,6 +158,7 @@ async function start(): Promise<void> {
   app.appendChild(panel);
 
   const priceView = createPriceView(priceHost);
+  activePriceView = priceView; // 登记进模块态：下一场 teardown 时统一 dispose
   createPanel(groupsHost, catalog, store, {
     // disabled 按钮在面板层已拦下，这里只会收到合法选择；'incompatible'/'unknown' 静默忽略
     onSelect: (group, id) => {

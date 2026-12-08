@@ -31,9 +31,19 @@ function formatCny(amount: number): string {
   return `¥${amount.toLocaleString('en-US')}`;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
 export interface PriceView {
   /** 选择变化后调用：300ms 防抖合并，只对最终选择发一次报价请求。 */
   scheduleQuote(selection: Selection): void;
+  /** 场景销毁时调用：清掉未触发的防抖定时器 + abort 在途请求，防渲染到已分离节点。 */
+  dispose(): void;
 }
 
 /**
@@ -83,7 +93,7 @@ export function createPriceView(root: HTMLElement): PriceView {
     linesEl.innerHTML = quote.lines
       .map(
         (line) =>
-          `<li class="price-line"><span class="price-line-label">${line.label}</span><span class="price-line-value">${formatCny(line.price)}</span></li>`,
+          `<li class="price-line"><span class="price-line-label">${escapeHtml(line.label)}</span><span class="price-line-value">${formatCny(line.price)}</span></li>`,
       )
       .join('');
   }
@@ -123,6 +133,14 @@ export function createPriceView(root: HTMLElement): PriceView {
         timer = undefined;
         void requestQuote();
       }, DEBOUNCE_MS);
+    },
+    dispose(): void {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      controller?.abort(); // 在途请求取消后响应照例经代际比对丢弃，不触碰已分离节点
+      controller = null;
     },
   };
 }
