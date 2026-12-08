@@ -20,6 +20,8 @@ export type SelectResult = 'ok' | 'unknown' | 'incompatible';
 
 export interface ConfigStore {
   getSelection(): Selection;
+  /** 纯查询：该 id 当前是否可选（已知且不与现选冲突）；不改状态、不触发 onChange。 */
+  canSelect(group: OptionGroup, id: string): boolean;
   select(group: OptionGroup, id: string): SelectResult;
   onChange(cb: () => void): void;
 }
@@ -53,6 +55,9 @@ export function createConfigStore(catalog: CatalogDocument): ConfigStore {
   return {
     getSelection(): Selection {
       return { ...selection };
+    },
+    canSelect(group: OptionGroup, id: string): boolean {
+      return isKnownId(catalog, group, id) && !conflictsWith(catalog, selection, group, id);
     },
     select(group: OptionGroup, id: string): SelectResult {
       if (!isKnownId(catalog, group, id)) return 'unknown';

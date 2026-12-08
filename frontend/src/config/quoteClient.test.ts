@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fetchCatalog, postQuote, QuoteError } from './quoteClient';
 import type { Selection } from './store';
 import type { CatalogDocument } from '../scene/assetSpec';
-import { DEFAULT_CATALOG_DOCUMENT } from '../scene/assetSpec';
+import { CATALOG_FIXTURE } from '../test-helpers/catalogFixture';
 
 const selection: Selection = {
   seatId: 'seat-standard',
@@ -17,7 +17,7 @@ describe('fetchCatalog', () => {
       vi.fn(async () => ({
         ok: true,
         status: 200,
-        json: async () => DEFAULT_CATALOG_DOCUMENT,
+        json: async () => CATALOG_FIXTURE,
       })),
     );
   });
@@ -27,7 +27,7 @@ describe('fetchCatalog', () => {
 
   it('GET /api/catalog（相对路径）并返回 CatalogDocument', async () => {
     const doc: CatalogDocument = await fetchCatalog();
-    expect(doc).toEqual(DEFAULT_CATALOG_DOCUMENT);
+    expect(doc).toEqual(CATALOG_FIXTURE);
     const mock = vi.mocked(globalThis.fetch);
     expect(mock).toHaveBeenCalledOnce();
     expect(mock.mock.calls[0]![0]).toBe('/api/catalog');

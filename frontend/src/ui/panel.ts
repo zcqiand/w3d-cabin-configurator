@@ -1,5 +1,6 @@
 import type { CatalogDocument } from '../scene/assetSpec.js';
 import type { ConfigStore, OptionGroup, Selection } from '../config/store.js';
+import { escapeHtml } from './escape.js';
 
 /** catalog 组名 → Selection 字段名映射（store.ts 同表，本地镜像）。 */
 const SELECTION_FIELD: Record<OptionGroup, keyof Selection> = {
@@ -22,26 +23,7 @@ export interface PanelHooks {
   onCycleAmbient(): void;
 }
 
-// 与 store.select 内部同款冲突判定：候选三 id 集合命中任一 incompatibilities 对即冲突。
-// store 不外暴露该判定，面板用同一算法计算置灰面，两侧由同一 catalog 数据保证不漂移。
-function conflictsWith(
-  catalog: CatalogDocument,
-  selection: Selection,
-  group: OptionGroup,
-  id: string,
-): boolean {
-  const candidate: Selection = { ...selection, [SELECTION_FIELD[group]]: id };
-  const picked = new Set([candidate.seatId, candidate.trimId, candidate.ambientLightId]);
-  return catalog.incompatibilities.some(({ a, b }) => picked.has(a) && picked.has(b));
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
+// 置灰面判定走 store.canSelect（store 拥有选择与冲突规则，面板只消费），两侧不漂移。
 
 /**
  * 右侧配置面板：三组选项按钮 + RGB 换色按钮。
@@ -88,7 +70,7 @@ export function createPanel(
         .map((option) => {
           const selected = selection[SELECTION_FIELD[group]] === option.id;
           // 互斥项置灰：与当前选择冲突的选项禁点（点击不触发 store.select）
-          const disabled = !selected && conflictsWith(catalog, selection, group, option.id);
+          const disabled = !selected && !store.canSelect(group, option.id);
           const classes = ['panel-option'];
           if (selected) classes.push('is-selected');
           if (disabled) classes.push('is-disabled');

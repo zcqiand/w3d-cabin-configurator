@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **终审修复波**：启动失败（WebGL 被禁/catalog 派生异常）不再未处理 rejection 静默白屏——`bootOnce` 全程收口走 `showFatalError`；catalog 测试桩迁出生产源（`src/test-helpers/catalogFixture.ts`，纠正两处失实注释）；冲突判定收敛 `ConfigStore.canSelect`（删面板重复实现）；`escapeHtml` 去重（新 `ui/escape.ts`）；报价区死类 `price-view` 清理；未映射错误码兜底中文话术；backend `tsc --noEmit` 补纳 `test/`。
+
 ## [v0.1.0-20261208] — 2026-12-08
 
 xr-know-023 书配套案例仓首批交付：智能舱室配置器（座椅/内饰/氛围灯实时换配 + 联动物料报价）。

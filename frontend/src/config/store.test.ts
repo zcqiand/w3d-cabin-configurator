@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createConfigStore } from './store';
-import { DEFAULT_CATALOG_DOCUMENT } from '../scene/assetSpec';
+import { CATALOG_FIXTURE } from '../test-helpers/catalogFixture';
 
-// 用本地默认 catalog（与 backend/data/catalog.json 逐字段一致）驱动状态机测试。
+// 用测试桩 catalog（形状同 backend/data/catalog.json）驱动状态机测试。
 // 关键互斥：seat-sport × trim-fabric。
-const catalog = DEFAULT_CATALOG_DOCUMENT;
+const catalog = CATALOG_FIXTURE;
 
 describe('createConfigStore', () => {
   it('初始选择 = 各组 catalog 顺序第一项', () => {
@@ -29,6 +29,19 @@ describe('createConfigStore', () => {
       ambientLightId: 'ambient-single',
     });
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('canSelect：相容 → true；互斥 → false；未知 id → false；且不改动状态', () => {
+    const store = createConfigStore(catalog);
+    expect(store.canSelect('trims', 'trim-leather')).toBe(true);
+    expect(store.canSelect('seats', 'seat-sport')).toBe(false); // 与初始 trim-fabric 互斥
+    expect(store.canSelect('ambientLights', 'trim-leather')).toBe(false); // 未知 id
+    // 判定是纯查询：调用后选择与初值一致
+    expect(store.getSelection()).toEqual({
+      seatId: 'seat-standard',
+      trimId: 'trim-fabric',
+      ambientLightId: 'ambient-single',
+    });
   });
 
   it('互斥选择 → incompatible 且状态不变、onChange 不触发', () => {

@@ -1,6 +1,7 @@
 import { QuoteError, postQuote } from '../config/quoteClient.js';
 import type { Quote } from '../config/quoteClient.js';
 import type { Selection } from '../config/store.js';
+import { escapeHtml } from './escape.js';
 
 /** 防抖窗口：窗口内的新选择清掉未发出的请求，只留最后一次。 */
 const DEBOUNCE_MS = 300;
@@ -8,7 +9,7 @@ const DEBOUNCE_MS = 300;
 /** 服务侧问题的固定话术（NETWORK 与 5xx 共用）。 */
 const SERVICE_UNAVAILABLE = '服务暂不可用，请稍后重试';
 
-/** QuoteError.code → 用户可读文案（其余未知 code 回落服务端 message）。 */
+/** QuoteError.code → 用户可读文案；未映射的未知 code 兜底通用中文，不裸显服务端 message。 */
 const ERROR_TEXT: Record<string, string> = {
   NETWORK: SERVICE_UNAVAILABLE,
   UNKNOWN_OPTION: '选项不存在，请刷新页面重试',
@@ -16,27 +17,22 @@ const ERROR_TEXT: Record<string, string> = {
   BAD_REQUEST: '请求无效，请刷新页面重试',
 };
 
+/** 未映射错误码的兜底话术（后端未来新增 code 时前端不裸露原始报文）。 */
+const UNKNOWN_ERROR_TEXT = '报价服务返回未知错误，请稍后重试';
+
 function errorText(err: unknown): string {
   if (err instanceof QuoteError) {
     // 5xx（含 vite proxy 断链 502）与 NETWORK 同话术：服务侧问题，统一友好文案
     if (err.code === 'NETWORK' || /^HTTP_5\d\d$/.test(err.code)) {
       return SERVICE_UNAVAILABLE;
     }
-    return ERROR_TEXT[err.code] ?? err.message;
+    return ERROR_TEXT[err.code] ?? UNKNOWN_ERROR_TEXT;
   }
   return '计价失败，请稍后重试';
 }
 
 function formatCny(amount: number): string {
   return `¥${amount.toLocaleString('en-US')}`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 }
 
 export interface PriceView {
@@ -54,7 +50,6 @@ export interface PriceView {
  * AbortController 取消，迟到响应再经代际比对丢弃——UI 永不显示陈旧总额。
  */
 export function createPriceView(root: HTMLElement): PriceView {
-  root.classList.add('price-view');
   root.innerHTML = `
     <div class="price-total" data-fn="quote-total">--</div>
     <ul class="price-lines"></ul>
