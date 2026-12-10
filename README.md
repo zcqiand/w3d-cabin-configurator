@@ -75,3 +75,17 @@ curl https://wcabin.xiangru.uk/api/health
 4. 选「RGB 流彩氛围灯」后出现「换色」按钮：点击循环切主色调，场景灯条颜色即时变化，报价不变。
 5. 杀掉 api 进程后换配：报价区显「服务暂不可用，请稍后重试」错误态，页面不挂死、3D 场景照常可操作；api 恢复后下一次换配自动恢复报价。
 6. api 未起时直接开页：全页错误态 + 「重试」按钮，api 恢复后点重试整场重建。
+
+## 配套书籍及章节映射
+
+> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
+
+### 书一《Web 3D 资产工程：Three.js × Blender 全链管线》（卷五）
+
+- 书稿定位：xr-know-023，第 25 章正文代码块挂本仓 `source=` 锚点
+- 配套版本：`v0.1.1-20261210`（registry 冻结 tag，代码以此为准）
+
+| 章 | 章题 | 对应源文件 |
+| :--- | :--- | :--- |
+| 25 | 案例一 智能舱室配置器 | `backend/src/pricing/catalog.ts` + `backend/src/pricing/engine.ts` + `backend/src/routes/catalog.ts` + `backend/src/routes/quote.ts` + `frontend/src/config/quoteClient.ts` + `frontend/src/config/store.ts` + `frontend/src/scene/assetSpec.ts` + `frontend/src/scene/cabin.ts` + `frontend/src/scene/materials.ts` + `frontend/src/render/rendererFactory.ts` + `frontend/src/main.ts` + `frontend/src/ui/panel.ts` + `frontend/src/ui/priceView.ts` + `frontend/src/ui/escape.ts` + `frontend/src/style.css` |
+
