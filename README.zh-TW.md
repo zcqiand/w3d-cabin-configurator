@@ -1,6 +1,6 @@
 # w3d-cabin-configurator 智慧艙室設定器
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 xr-know-023 書配套案例倉：座椅/內飾/氛圍燈實時換配 + 聯動物料報價。
 前端 vanilla TS + Vite + Three.js（書 ch1 模板底座），後端 Node 22 + Fastify（報價/設定邏輯全在後端）。
